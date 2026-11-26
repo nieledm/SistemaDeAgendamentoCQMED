@@ -46,6 +46,7 @@ def criar_agendamento(agendamento: schemas.ScheduleCreate, db: Session = Depends
         user_id=agendamento.user_id,
         start_time=agendamento.start_time,
         end_time=agendamento.end_time,
+        observacao=agendamento.observacao,
     )
     db.add(novo_agendamento)
     db.commit()
@@ -130,35 +131,11 @@ def editar_agendamento(
 
     agendamento.start_time = dados.start_time
     agendamento.end_time = dados.end_time
+    agendamento.observacao = dados.observacao
     db.commit()
     db.refresh(agendamento)
     
     return {"msg": "Agendamento atualizado com sucesso", "agendamento": agendamento}
-
-# @router.get("/api/eventos/{equipment_id}")
-# def listar_eventos(equipment_id: int, user_id: int, db: Session = Depends(database.get_db)):
-#     agendamentos = db.query(models.Schedule).filter(
-#         models.Schedule.equipment_id == equipment_id,
-#     ).all()
-#     usuario_logado = db.query(models.User).filter(models.User.id == user_id).first()
-    
-#     usuario_logado = db.query(models.User).filter(models.User.id == user_id).first()
-
-#     eventos = []
-#     for ag in agendamentos:
-#         if not usuario_logado.is_external or ag.user_id == user_id:
-#             label = f" {ag.user.full_name or ag.user.username}"
-#         else:
-#             label = "Horário Reservado"
-            
-#         eventos.append({
-#             "id": ag.id,
-#             "title": label,
-#             "start": ag.start_time,
-#             "end": ag.end_time,
-#             "color": "#7f8c8d" if usuario_logado.is_external and ag.user_id != user_id else "#3498db"
-#         })
-#     return eventos
 
 @router.get("/api/eventos/{equipment_id}", tags=["agendamentos"])
 def listar_eventos(equipment_id: int, user_id: int, db: Session = Depends(database.get_db)):
@@ -173,6 +150,8 @@ def listar_eventos(equipment_id: int, user_id: int, db: Session = Depends(databa
     for ag in agendamentos:
         if not usuario_logado.is_external or ag.user_id == user_id:
             label = f" {ag.user.full_name or ag.user.username}"
+            if getattr(ag, "observacao", None):
+                label += f"\nObs: {ag.observacao}"
         else:
             label = "Horário Reservado"
             
@@ -181,7 +160,8 @@ def listar_eventos(equipment_id: int, user_id: int, db: Session = Depends(databa
             "title": label,
             "start": ag.start_time,
             "end": ag.end_time,
-            "color": "#7f8c8d" if usuario_logado.is_external and ag.user_id != user_id else "#3498db"
+            "color": "#7f8c8d" if usuario_logado.is_external and ag.user_id != user_id else "#3498db",
+            "observacao": getattr(ag, "observacao", "")
         })
 
     # ADICIONA AS MANUTENÇÕES COM COR DIFERENTE (VERMELHO)
@@ -196,3 +176,10 @@ def listar_eventos(equipment_id: int, user_id: int, db: Session = Depends(databa
         })
 
     return eventos
+
+
+# rota para buscar as opções dinâmicas
+@router.get("/api/equipamentos/{equipment_id}/opcoes", tags=["agendamentos"])
+def listar_opcoes_equipamento(equipment_id: int, db: Session = Depends(database.get_db)):
+    opcoes = db.query(models.EquipmentOption).filter(models.EquipmentOption.equipment_id == equipment_id).all()
+    return opcoes

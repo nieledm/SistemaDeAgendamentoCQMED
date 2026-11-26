@@ -36,10 +36,12 @@ class ScheduleCreate(BaseModel):
     user_id: int
     start_time: datetime
     end_time: datetime
+    observacao: Optional[str] = None
 
 class ScheduleUpdate(BaseModel):
     start_time: datetime
     end_time: datetime
+    observacao: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -51,7 +53,6 @@ class ScheduleResponse(ScheduleCreate):
     class Config:
         from_attributes = True
 
-
 # ----- EQUIPAMENTO -----
 class EquipmentBase(BaseModel):
     id: int
@@ -62,6 +63,7 @@ class EquipmentBase(BaseModel):
 class EquipamentoCreate(BaseModel):
     name: str
     responsible_id: Optional[int] = None
+    options: Optional[list[str]] = None
 
 class EquipamentoUpdate(BaseModel):
     name: str

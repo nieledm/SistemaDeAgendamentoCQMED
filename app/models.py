@@ -23,6 +23,8 @@ class Equipment(Base):
     responsible_id = Column(Integer, ForeignKey("users.id"))
     responsible = relationship("User")
 
+    options = relationship("EquipmentOption", back_populates="equipment", cascade="all, delete-orphan")
+
 class Permission(Base):
     __tablename__ = "permissions"
     id = Column(Integer, primary_key=True, index=True)
@@ -43,6 +45,16 @@ class Schedule(Base):
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     user = relationship("User") 
     equipment = relationship("Equipment")
+    observacao = Column(String, nullable=True)
+
+class EquipmentOption(Base):
+    __tablename__ = "equipment_options"
+    id = Column(Integer, primary_key=True, index=True)
+    equipment_id = Column(Integer, ForeignKey("equipments.id"))
+    name = Column(String, index=True)
+
+    equipment = relationship("Equipment", back_populates="options")
+
 
 class equipment_maintenances(Base):
     __tablename__ = "equipment_maintenances"
