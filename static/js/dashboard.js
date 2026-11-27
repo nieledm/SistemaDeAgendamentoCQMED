@@ -63,6 +63,13 @@ import {
     cancelarReservaAdmin
 } from './dashboard_gestao_reservas.js';
 
+import {
+    carregarConfiguracaoAviso,
+    salvarConfiguracaoAviso
+} from './dashboard_admin_avisos.js';
+
+import { verificarEExibirAviso } from './aviso_popup.js';
+
 // ==========================================
 // FUNÇÕES DE INICIALIZAÇÃO E SESSÃO
 // ==========================================
@@ -104,6 +111,7 @@ async function montarPagina() {
     // Se passou na segurança, mostra o dashboard e carrega os dados
     document.querySelector('.dashboard-container').style.display = 'flex';
     await carregarMenu();
+    verificarEExibirAviso('dashboard');
     console.log("Sistema em modo de acesso seguro. Autenticado.");
 }
 
@@ -113,6 +121,14 @@ async function montarPagina() {
 document.addEventListener('DOMContentLoaded', () => {
 
     montarPagina();
+
+    // --- Logout e limpeza de sessão ---
+    document.getElementById('btnSair')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.clear();
+    sessionStorage.clear(); // Limpa o histórico de avisos já vistos na sessão
+    window.location.replace('/');
+});
 
     // --- Modais e Ajuda ---
     document.getElementById('btnAjuda')?.addEventListener('click', abrirModalAjuda);
@@ -150,6 +166,8 @@ document.addEventListener('DOMContentLoaded', () => {
         selectMaint.addEventListener('change', carregarTabelaManutencoes);
     }
 
+     // --- Avisos ---
+    document.getElementById('btnSalvarAviso')?.addEventListener('click', salvarConfiguracaoAviso);
 });
 
 // ==========================================
@@ -258,7 +276,7 @@ function abrirGestaoAdmin() {
 
 function mudarAbaAdmin(aba) {
     // 1. Esconde todas as abas COM SEGURANÇA (Verifica se elas existem no HTML primeiro)
-    const idAbas = ['abaEquipamentos', 'abaUsuarios', 'abaInternos', 'abaPendentes', 'abaManutencao'];
+    const idAbas = ['abaEquipamentos', 'abaUsuarios', 'abaInternos', 'abaPendentes', 'abaManutencao', 'abaAvisos'];
     idAbas.forEach(id => {
         const elemento = document.getElementById(id);
         if (elemento) elemento.style.display = 'none'; // Só esconde se o elemento existir
@@ -299,7 +317,13 @@ function mudarAbaAdmin(aba) {
         painelAdmin.style.overflowY = 'scroll';
         carregarSelectEquipamentosManutencao();
         carregarTabelaManutencoes();
+    } else if (aba === 'avisos') {
+        document.getElementById('abaAvisos').style.display = 'block';
+        painelAdmin.style.height = (window.innerHeight - 70) + 'px';
+        painelAdmin.style.overflowY = 'scroll';
+        carregarConfiguracaoAviso();
     }
+    
 }
 
 function voltarAoCalendario() {

@@ -332,3 +332,41 @@ def remover_manutencao(maint_id: int, db: Session = Depends(database.get_db)):
     db.delete(maint)
     db.commit()
     return {"msg": "Manutenção removida com sucesso"}
+
+##############################################################
+# SISTEMA DE AVISO
+##############################################################
+@router.get("/api/aviso-ativo", tags=["Admin-aviso"])
+def get_active_announcement(db: Session = Depends(database.get_db)):
+    aviso = db.query(models.SystemAnnouncement).first()
+    if not aviso:
+        return {
+            "is_active": False,
+            "title": "",
+            "message": "",
+            "show_on_login": True,
+            "show_on_dashboard": True
+        }
+    return {
+        "is_active": aviso.is_active,
+        "title": aviso.title,
+        "message": aviso.message,
+        "show_on_login": aviso.show_on_login,
+        "show_on_dashboard": aviso.show_on_dashboard
+    }
+
+@router.post("/api/admin/aviso", tags=["Admin-aviso"])
+def save_announcement(dados: schemas.AnnouncementUpdate, db: Session = Depends(database.get_db)):
+    aviso = db.query(models.SystemAnnouncement).first()
+    if not aviso:
+        aviso = models.SystemAnnouncement()
+        db.add(aviso)
+    
+    aviso.title = dados.title
+    aviso.message = dados.message
+    aviso.is_active = dados.is_active
+    aviso.show_on_login = dados.show_on_login
+    aviso.show_on_dashboard = dados.show_on_dashboard
+    
+    db.commit()
+    return {"msg": "Configurações de aviso atualizadas com sucesso!"}

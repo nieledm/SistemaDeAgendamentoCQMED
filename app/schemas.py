@@ -110,3 +110,11 @@ class AtribuirResponsavel(BaseModel):
 class UsuarioExternoConfig(BaseModel):
     email: str
     expiration_date: datetime
+
+# ----- SISTEMA DE AVISOS -----
+class AnnouncementUpdate(BaseModel):
+    title: str
+    message: str
+    is_active: bool
+    show_on_login: bool
+    show_on_dashboard: bool

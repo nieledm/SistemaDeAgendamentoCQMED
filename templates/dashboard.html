@@ -15,7 +15,7 @@
     <div class="dashboard-container" style="display: none;">
         <div class="sidebar">
             <div class="sidebar-header">
-                <div> <strong id="userNameDisplay"></strong> | <a href="/">Sair</a></div>
+                <div> <strong id="userNameDisplay"></strong> | <a href="/" id="btnSair">Sair</a></div>
             </div>
             <div class="sidebar-menu" id="listaEquipamentos"></div>
             <div class="sidebar-footer">
@@ -56,6 +56,7 @@
 
                     <!-- <button class="btn-tab" onclick="mudarAbaAdmin('manutencao')">Manutenção</button> -->
                     <button class="btn-tab" data-aba="manutencao">Manutenção</button>
+                    <button class="btn-tab" data-aba="avisos">📢 Avisos</button>
                 </div>
 
                 <!-- Aba 1: Gestão de Equipamentos -->
@@ -218,6 +219,49 @@
                     </div>
                 </div>
                 {% endif %}
+
+                <!-- Aba 5: Gestão de Avisos / Popups -->
+                <div id="abaAvisos" class="conteudo-aba" style="display: none; max-height: calc(100vh - 220px); overflow-y: auto; padding-right: 10px;">
+                    <h3 style="margin-top: 0;">Gerenciar Aviso em Popup</h3>
+                    <p style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 15px;">
+                        Configure mensagens de alerta (ex: recesso, manutenção predial) para exibir aos usuários.
+                    </p>
+
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #ddd; max-width: 650px;">
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label style="display: flex; align-items: center; gap: 10px; font-weight: bold; cursor: pointer; font-size: 1rem;">
+                                <input type="checkbox" id="avisoAtivo" style="width: 18px; height: 18px;">
+                                <span>Ativar Popup de Aviso no Sistema</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label style="font-weight: bold; font-size: 0.9rem;">Título do Aviso</label>
+                            <input type="text" id="avisoTitulo" placeholder="Ex: Recesso de Final de Ano" 
+                                style="width: 100%; padding: 8px 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box;">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label style="font-weight: bold; font-size: 0.9rem;">Mensagem do Comunicado</label>
+                            <textarea id="avisoMensagem" rows="3" placeholder="Digite o texto que aparecerá no popup..." 
+                                    style="width: 100%; padding: 8px 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; font-family: inherit; resize: vertical;"></textarea>
+                        </div>
+
+                        <div style="margin-bottom: 15px; display: flex; flex-direction: column; gap: 6px; background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #e0e0e0;">
+                            <label style="font-weight: bold; font-size: 0.9rem;">Onde exibir?</label>
+                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.9rem;">
+                                <input type="checkbox" id="avisoExibirLogin" checked> Na tela inicial / login (antes de entrar)
+                            </label>
+                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.9rem;">
+                                <input type="checkbox" id="avisoExibirDashboard" checked> No painel de agendamentos (após o login)
+                            </label>
+                        </div>
+
+                        <button id="btnSalvarAviso" class="btn-interno" style="width: 100%; padding: 10px; font-weight: bold;">
+                            💾 Salvar Configurações do Aviso
+                        </button>
+                    </div>
+                </div>
 
 
             </div>

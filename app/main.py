@@ -12,7 +12,8 @@ from . import models, database
 from .database import SessionLocal
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
-is_dev = ENVIRONMENT.strip() == "development"
+# is_dev = ENVIRONMENT.strip() == "development"
+is_dev = ENVIRONMENT
 
 # Cria as tabelas ao iniciar
 models.Base.metadata.create_all(bind=database.engine)

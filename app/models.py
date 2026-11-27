@@ -1,5 +1,5 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, Text
+from sqlalchemy.orm import relationship, Mapped, mapped_column
 from .database import Base
 import datetime
 
@@ -66,3 +66,13 @@ class equipment_maintenances(Base):
     description = Column(String, nullable=True)
     equipment = relationship("Equipment")
     user = relationship("User")
+
+class SystemAnnouncement(Base):
+    __tablename__ = "system_announcements"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    title: Mapped[str] = mapped_column(String(150), default="Aviso Importante")
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=False)
+    show_on_login: Mapped[bool] = mapped_column(Boolean, default=True)
+    show_on_dashboard: Mapped[bool] = mapped_column(Boolean, default=True)
